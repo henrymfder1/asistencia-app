@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F4F6F5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Asistencia">
+<title>Control de asistencia</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<!-- INGRESO -->
+<main id="vLogin" class="wrap" hidden>
+  <div class="col center" style="align-items:center;margin-top:24px">
+    <div class="avatar" style="width:64px;height:64px;border-radius:20px;background:var(--teal)" aria-hidden="true">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+    </div>
+    <h1>Control de asistencia</h1>
+    <p class="sub">Ingresa con tu código y tu PIN</p>
+  </div>
+  <div class="col">
+    <label for="codigo">Código de trabajador</label>
+    <input id="codigo" type="text" autocomplete="username" autocapitalize="characters" placeholder="Ej.: EMP-01">
+  </div>
+  <div class="col" style="align-items:center">
+    <span style="font-size:14px;font-weight:600;align-self:flex-start">PIN</span>
+    <div class="dots" id="dots" aria-label="PIN ingresado"><span></span><span></span><span></span><span></span></div>
+  </div>
+  <div class="keypad" id="keypad"></div>
+  <p id="loginMsg" class="msg err" role="alert" hidden></p>
+  <p class="sub center small">¿Olvidaste tu PIN? Pídele a tu supervisor que lo restablezca.</p>
+</main>
+
+<!-- INICIO -->
+<main id="vInicio" class="wrap" hidden>
+  <div class="row">
+    <div class="avatar" id="iniciales"></div>
+    <div class="col grow" style="gap:0">
+      <strong id="hola"></strong>
+      <span class="sub" id="local"></span>
+    </div>
+    <button id="bSalir" class="sec sm" type="button">Salir</button>
+  </div>
+  <div class="card center" style="align-items:center;gap:6px">
+    <span id="estado" class="status fuera">Fuera de turno</span>
+    <span id="reloj" class="clock">--:--:--</span>
+    <span id="fecha" class="sub" style="font-size:15px"></span>
+    <span class="sub small">Hora oficial del servidor</span>
+  </div>
+  <div id="acciones" class="col" style="gap:12px"></div>
+  <p id="modelos" class="sub small center" role="status">Preparando reconocimiento facial…</p>
+  <div class="col">
+    <h3>Tus marcas de hoy</h3>
+    <div id="marcas" class="col"></div>
+  </div>
+</main>
+
+<!-- FLUJO DE MARCA -->
+<main id="vFlujo" class="wrap" hidden>
+  <div class="row" style="justify-content:space-between">
+    <button id="bCancelar" class="link" type="button">Cancelar</button>
+    <strong id="flujoTitulo"></strong>
+    <span class="sub small" id="pasoN" style="width:60px;text-align:right"></span>
+  </div>
+  <div class="steps" id="steps"><div>Ubicación</div><div>Rostro</div><div>Confirmar</div></div>
+
+  <section id="pUbic" class="col grow" style="gap:14px" hidden>
+    <div class="card center" style="align-items:center;background:var(--teal-soft);border:0">
+      <svg width="120" height="96" viewBox="0 0 200 150" aria-hidden="true"><path d="M0 50h200M0 100h200M60 0v150M140 0v150" stroke="#C3DED9" stroke-width="10"/><circle cx="100" cy="72" r="44" fill="#0F766E" fill-opacity=".12" stroke="#0F766E" stroke-dasharray="4 4"/><path d="M100 40c-13 0-22 9-22 21 0 16 22 37 22 37s22-21 22-37c0-12-9-21-22-21z" fill="#0F766E"/><circle cx="100" cy="61" r="8" fill="#fff"/></svg>
+    </div>
+    <h2>Tu ubicación</h2>
+    <p class="sub">Confirma que estás en tu lugar de trabajo. Solo se guarda en el momento de marcar: no seguimos tu recorrido.</p>
+    <p id="ubicMsg" class="msg warn" role="status">Buscando ubicación…</p>
+    <div class="grow"></div>
+    <button id="bUbicReintentar" class="sec" type="button" hidden>Intentar de nuevo</button>
+    <button id="bUbicSeguir" type="button" disabled>Continuar</button>
+  </section>
+
+  <section id="pRostro" class="col grow" style="gap:12px" hidden>
+    <div class="stage">
+      <video id="video" playsinline muted autoplay></video>
+      <div id="oval" class="oval"></div>
+      <div id="flecha" class="arrow" hidden></div>
+      <div class="guide"><b id="guiaT">Abriendo cámara…</b><span id="guiaS"></span><div class="bar"><i id="barra"></i></div></div>
+    </div>
+    <p id="rostroMsg" class="msg err" role="alert" hidden></p>
+    <button id="bSinRostro" class="sec" type="button" hidden>Continuar sin verificación (quedará marcado)</button>
+  </section>
+
+  <section id="pConfirmar" class="col grow" style="gap:14px" hidden>
+    <h2>Revisa y confirma</h2>
+    <div class="card" style="padding:0;gap:0" id="resumen"></div>
+    <p class="sub small">La hora la pone el servidor. Si te equivocas, pide una corrección a tu supervisor: las marcas no se borran.</p>
+    <div class="grow"></div>
+    <button id="bConfirmar" class="xl" type="button">Confirmar</button>
+  </section>
+</main>
+
+<!-- LISTO -->
+<main id="vListo" class="wrap center" hidden style="align-items:center;padding-top:64px">
+  <div class="avatar" style="width:96px;height:96px;background:var(--teal)" aria-hidden="true">
+    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+  </div>
+  <h1 id="listoT"></h1>
+  <span id="listoH" class="clock" style="font-size:40px"></span>
+  <div class="card" style="width:100%;gap:4px">
+    <span class="sub small">Código de comprobante</span>
+    <strong id="listoC" style="font-size:22px;letter-spacing:1px"></strong>
+  </div>
+  <p id="listoA" class="msg warn" style="width:100%;text-align:left" hidden></p>
+  <div class="grow"></div>
+  <button id="bVolver" class="dark" type="button" style="width:100%">Volver al inicio</button>
+</main>
+
+<div id="cargando" class="overlay" hidden><div class="spinner"></div><strong id="cargandoT">Cargando…</strong></div>
+
+<script type="module" src="js/trabajador.js"></script>
+</body>
+</html>
